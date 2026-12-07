@@ -77,6 +77,13 @@ class RerankerSettings:
     device: Optional[str] = None
     max_length: int = 512
     batch_size: int = 32
+    # The retriever fetches ``top_k * candidate_multiplier`` candidates and the
+    # reranker keeps the best ``top_k``. Larger values trade latency for recall.
+    candidate_multiplier: int = 3
+
+    def __post_init__(self):
+        if type(self.candidate_multiplier) is not int or self.candidate_multiplier < 1:
+            raise ValueError("reranker.candidate_multiplier must be an integer >= 1")
 
 
 @dataclass

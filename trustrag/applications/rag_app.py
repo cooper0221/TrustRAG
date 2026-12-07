@@ -333,7 +333,8 @@ class RagApplication:
         query = f"{question} {rewrite_query}".strip()
         if self.reranker is not None:
             # Over-fetch, then let the cross-encoder pick the best top_k.
-            candidates = self.retriever.retrieve(query=query, top_k=top_k * 3)
+            candidates = self.retriever.retrieve(
+                query=query, top_k=top_k * self.settings.reranker.candidate_multiplier)
             return self.reranker.rerank(query=question, documents=[c['text'] for c in candidates], k=top_k)
         return self.retriever.retrieve(query=query, top_k=top_k)
 

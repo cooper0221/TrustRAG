@@ -28,6 +28,15 @@ def test_file_then_env_precedence(tmp_path):
     assert s.reranker.enabled is False
 
 
+def test_reranker_candidate_multiplier():
+    assert load_settings(env={}).reranker.candidate_multiplier == 3
+    env = {"TRUSTRAG_RERANKER_CANDIDATE_MULTIPLIER": "5"}
+    assert load_settings(env=env).reranker.candidate_multiplier == 5
+    for bad in (0, -1):
+        with pytest.raises(ValueError):
+            settings_from_dict({"reranker": {"candidate_multiplier": bad}})
+
+
 def test_config_path_from_env(tmp_path):
     cfg = tmp_path / "c.json"
     cfg.write_text(json.dumps({"paths": {"docs_dir": "/docs"}}))

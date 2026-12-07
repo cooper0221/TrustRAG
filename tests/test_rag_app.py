@@ -144,6 +144,24 @@ def test_reranker_is_used_when_given(tmp_path, docs_dir):
     assert len(app.retrieve("苹果", top_k=1)) == 1
 
 
+def test_reranker_candidate_multiplier_controls_over_fetch():
+    class RecordingRetriever:
+        def retrieve(self, query, top_k=5):
+            self.top_k = top_k
+            return [{"text": f"doc{i}", "score": 0.0} for i in range(top_k)]
+
+    class KeepFirst:
+        def rerank(self, query, documents, k=None):
+            return [{"text": d, "score": 0.0} for d in documents][:k]
+
+    retriever = RecordingRetriever()
+    settings = settings_from_dict({"reranker": {"candidate_multiplier": 4}})
+    app = RagApplication(settings, llm=FakeLLM(), embedding_generator=FakeEmbedding(),
+                         retriever=retriever, reranker=KeepFirst())
+    assert len(app.retrieve("q", top_k=2)) == 2
+    assert retriever.top_k == 8
+
+
 def test_llm_profiles(tmp_path, docs_dir):
     settings = settings_from_dict({"llm_profiles": {"other": {"model": "other-model"}}})
     default, other = FakeLLM(lambda p: "default"), FakeLLM(lambda p: "other")
